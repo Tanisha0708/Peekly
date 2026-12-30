@@ -40,3 +40,14 @@ test('retries temporary upstream errors using the alternate timeline',async t=>{
  });
  assert.equal((await lookup('owner'))[30].total,1);
 });
+test('X profile URLs use the same timeline as handles',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{
+   if(url.includes('conversation/'))return Response.json({status,replies:[post(2,'friend')]});
+   assert.match(url,/\/profile\/owner\/statuses/);
+   return Response.json({results:[status]});
+ });
+ for(const q of ['https://x.com/Owner','https://www.x.com/Owner/?s=21','twitter.com/owner','x.com/@owner']){
+   assert.equal((await lookup(q))[30].top[0].handle,'friend');
+ }
+ await assert.rejects(lookup('https://x.com.other.org/owner'),/input/);
+});
