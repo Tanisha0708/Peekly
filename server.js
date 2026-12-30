@@ -3,7 +3,6 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import peek from './api/peek.js';
-import callback from './api/callback.js';
 const deployment = JSON.parse(await readFile(new URL('vercel.json',import.meta.url)));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain'};
 
@@ -12,7 +11,6 @@ createServer(async(req,res)=>{
   try {
     const path = new URL(req.url,'http://localhost').pathname;
     if (path==='/api/peek') return await peek(req,res);
-    if (path==='/api/callback') return await callback(req,res);
     const file = path==='/' ? '/index.html' : path;
     const type = types[extname(file)];
     if (!type || !/^\/(fonts\/)?[\w-]+\.\w+$/.test(file)) throw Error();

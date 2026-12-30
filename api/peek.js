@@ -1,29 +1,16 @@
-import {randomBytes,createHash} from 'node:crypto';
-import {cookie,readCookie,checkConfig,noCache} from '../lib/session.js';
-
-export default function peek(req,res) {
-  noCache(res);
+import {lookup} from '../lib/draw.js';
+export default async function peek(req,res){
   res.setHeader('Content-Type','application/json; charset=utf-8');
-  function send(code,obj) {res.statusCode = code; res.end(JSON.stringify(obj));}
-  if (req.method !== 'POST') return send(405,{error:'method'});
-  const {cfg,issues} = checkConfig();
-  if (!cfg) return send(503,{error:'setup',issues});
-  if (req.headers.origin !== cfg.origin) return send(403,{error:'domain'});
-  const op = req.headers['x-peekly'];
-  if (op === 'report') {
-    const data = readCookie(req,cfg,'result');
-    res.setHeader('Set-Cookie',cookie(cfg,'result',null));
-    return data ? send(200,data) : send(401,{error:'expired'});
+  const send=(status,data)=>{res.statusCode=status;res.end(JSON.stringify(data));};
+  if(req.method!=='GET')return send(405,{error:'method'});
+  const input=new URL(req.url,'https://peekly.local').searchParams.get('q')?.trim();
+  if(!input||input.length>250)return send(400,{error:'input'});
+  try{
+    const report=await lookup(input);
+    res.setHeader('Cache-Control','public, max-age=60, s-maxage=600');
+    send(200,report);
+  }catch(e){
+    const code={input:400,missing:404,limit:429}[e.message];
+    send(code||503,{error:code?e.message:'service'});
   }
-  if (op !== 'connect') return send(400,{error:'request'});
-  const verifier = randomBytes(48).toString('base64url');
-  const state = randomBytes(32).toString('base64url');
-  const params = new URLSearchParams({
-    response_type:'code',client_id:cfg.id,redirect_uri:cfg.callback,
-    scope:'tweet.read users.read', state,
-    code_challenge:createHash('sha256').update(verifier).digest('base64url'),
-    code_challenge_method:'S256'
-  });
-  res.setHeader('Set-Cookie',[cookie(cfg,'flow',{state,verifier},600),cookie(cfg,'result',null)]);
-  send(200,{url:'https://x.com/i/oauth2/authorize?'+params});
 }

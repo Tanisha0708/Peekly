@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fcfbff">
-<meta name="description" content="Find out who replies to and mentions you most on X. See your top five and make a shareable card with Peekly.">
+<meta name="description" content="Find out who replies to you most on X. See your top five and make a shareable card with Peekly.">
 <title>Peekly — Your top 5 on X</title>
 <link rel="icon" href="/ghost.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="/fonts/DMSans_700Bold.ttf">
@@ -21,16 +21,18 @@
 <header><div class="wrap bar">
 <a href="/" class="logo"><img src="/ghost.svg" alt="" width="42" height="42">Peekly</a>
 <nav id="nav" aria-label="Main"><a href="#how">How it works</a><a href="#faq">FAQ</a><button data-privacy>Privacy</button></nav>
-<div class="bar-right"><button class="btn dark compact" id="header-action" data-connect><svg><use href="#x"/></svg>Connect X</button>
+<div class="bar-right"><button class="btn dark compact" id="header-action" data-connect>Find my five</button>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle menu"><span></span><span></span></button></div>
 </div></header>
 <main>
 <section id="landing"><div class="wrap hero">
 <div class="intro">
 <h1>Who’s keeping<br>tabs on <span>you?<svg viewBox="0 0 200 20" fill="none" aria-hidden="true"><path d="M4 17Q76-6 194 9Q98 4 69 18" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
-<p>Discover the <strong>top 5 people</strong> who interact with you most on X, based on real replies and mentions.</p>
-<div class="actions"><button class="btn dark" data-connect><svg><use href="#x"/></svg>Connect with X</button><button class="btn outline" data-demo><svg><use href="#play"/></svg>Try demo</button></div>
-<div class="note"><svg><use href="#shield"/></svg>Read-only access. We never post for you.</div>
+<p>Meet your <strong>daily five</strong> on X. The more someone replies to your posts, the better their chances.</p>
+<div class="lookup"><label for="query">X username or public post link</label>
+<div class="searchbox"><input id="query" placeholder="@username" maxlength="250" autocomplete="off" spellcheck="false" autocapitalize="none"><button id="find" class="btn dark">Reveal my five</button></div>
+<div id="feedback" role="status"></div>
+<div class="note"><svg><use href="#shield"/></svg>No login needed. Public replies only. <button class="link" data-demo>Try demo</button></div></div>
 </div>
 <div class="art"><img alt="A lavender ghost peeking through a magnifying glass surrounded by stars and chat bubbles" src="/detective.svg" width="600" height="510"></div>
 </div></section>
@@ -39,9 +41,9 @@
 <h1 tabindex="-1" id="report-title">Your top 5 on X</h1>
 <div class="switch" aria-label="Ranking period" role="group"><button data-period="7">Last 7 days</button><button data-period="30">Last 30 days</button></div>
 <div class="sheet">
-<div class="subhead"><b id="summary"></b><button data-scoring>How we rank</button></div>
+<div class="subhead"><b id="summary"></b><button data-scoring>How we pick</button></div>
 <ol id="people"></ol>
-<p id="empty" hidden>No eligible replies or mentions in this sample. Try a longer period or check again later.</p>
+<p id="empty" hidden>No direct replies found in this sample. Try 30 days or a different post.</p>
 <p id="coverage"></p>
 </div>
 <div class="actions"><button class="btn dark" id="share"><svg><use href="#x"/></svg>Share on X</button><button class="btn outline" id="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save card</button></div>
@@ -53,31 +55,30 @@
 <div class="steps">
 <article>
 <svg class="sticker" viewBox="0 0 108 94" aria-hidden="true"><g transform="rotate(-12 51 51)"><rect x="22" y="20" width="62" height="62" rx="16" fill="#18171d" stroke="white" stroke-width="5"/><svg x="34" y="32" width="38" height="38" color="white"><use href="#x"/></svg></g><path d="M81 15l2-10m5 16 9-9m-4 16 10-2" fill="none" stroke="#17141d" stroke-width="3.6" stroke-linecap="round"/></svg>
-<span>01</span><h3>Connect your X</h3><p>Sign in directly on X and approve read-only access to your account.</p>
+<span>01</span><h3>Enter a username</h3><p>Use a public X handle or paste a link to one of your posts.</p>
 </article>
 <article>
 <svg class="sticker" viewBox="0 0 108 94" aria-hidden="true" stroke="#17141d" stroke-width="3.4" stroke-linejoin="round"><g transform="rotate(9 50 48)">
 <rect x="14" y="42" width="17" height="37" rx="5" fill="#ab8afa"/><rect x="39" y="27" width="17" height="52" rx="5" fill="#ff98ad"/><rect x="64" y="10" width="17" height="69" rx="5" fill="#83d8b3"/><path d="M7 79h82" stroke-linecap="round"/></g><path d="M18 12Q20 24 30 25Q20 27 18 38Q16 27 6 25Q16 23 18 12Z" fill="#ffcd4d"/></svg>
-<span>02</span><h3>We count interactions</h3><p>Peekly checks up to 100 recent posts for replies to you and other mentions.</p>
+<span>02</span><h3>We count replies</h3><p>Peekly samples direct replies to up to six recent posts through FxTwitter.</p>
 </article>
 <article>
 <svg class="sticker" viewBox="0 0 108 94" aria-hidden="true" stroke="#17141d" stroke-width="3.5" stroke-linejoin="round"><g transform="rotate(12 54 47)">
 <path d="M29 21H11Q10 48 36 48M76 21H94Q95 48 69 48" stroke-width="5" fill="none"/><path d="M47 56v12L32 76v6h42v-6L59 68V56" fill="#ffb034"/><path d="M26 14H80Q80 60 53 60Q26 60 26 14Z" fill="#ffda58"/>
 <path d="M53 22l4 8 9 1-7 7 2 9-8-4-8 4 2-9-7-7 9-1Z" fill="white" stroke-width="2.6"/><path d="M35 23l2 12" stroke="white" stroke-width="4" stroke-linecap="round"/></g><path d="M87 55l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#bc9aff" stroke-width="2.7"/></svg>
-<span>03</span><h3>Reveal your top 5</h3><p>Explore your ranking, save a card or share your results on X.</p>
+<span>03</span><h3>Reveal your five</h3><p>Explore your daily picks, save a card or share your results on X.</p>
 </article>
 </div>
 </section>
 <section id="faq" class="wrap info">
 <h2>Frequently asked questions</h2>
-<details><summary>Can Peekly see who visits my profile?</summary><p>No. A silent profile visit leaves no interaction that Peekly can rank. Your list only shows accounts that replied to you or mentioned you on X.</p></details>
-<details><summary>How is my top five calculated?</summary><p id="method">We look at up to 100 recent posts from your X mentions timeline. A direct reply counts once as a reply. Other posts mentioning you count once as mentions. We exclude your own posts and reposts. Each interaction is worth one point. Ties go to the most recent interaction, then alphabetical handle. We show up to five accounts for the selected period.</p></details>
-<details><summary>Why are some accounts missing?</summary><p>The 7-day and 30-day views use the same sample of recent posts. Older posts can fall outside the sample, and X may omit some accounts. Likes, follows, private messages and profile views do not count.</p></details>
-<details><summary>Will Peekly post anything on my account?</summary><p>No. Peekly only requests read permissions. Sharing opens a draft on X that you can edit, publish or discard. Handles stay hidden by default.</p></details>
-<details><summary>What happens to my data?</summary><p>Peekly creates your results without a database. Closing or reloading your results clears the displayed report. <button class="link" data-privacy>Read the privacy policy</button></p></details>
+<details><summary>Can Peekly see who visits my profile?</summary><p>No. Picks are based on public replies. They reveal nothing about silent visits or anyone’s intentions.</p></details>
+<details><summary>How are the five picked?</summary><p id="method">We count unique direct replies in a recent sample and draw up to five people from the 20 most frequent repliers. Each reply adds one chance. Nobody can appear twice. We sort the picks by reply count. The draw refreshes at midnight UTC and can change when new replies appear.</p></details>
+<details><summary>Why do I see fewer than five people?</summary><p>FxTwitter provides a limited sample. We check one page of replies per post and leave out self-replies, reposts and duplicates. Try a specific post link if a timeline is unavailable.</p></details>
+<details><summary>What happens when I share?</summary><p>Sharing opens an editable draft on X. Handles stay hidden unless you opt in. You can preview a PNG before downloading it.</p></details>
 </section>
 </main>
 <footer><div class="wrap bar"><a href="/" class="logo"><img src="/ghost.svg" width="33" height="33" alt="">Peekly</a><span>Independent of X Corp.</span><button data-privacy>Privacy</button><button data-terms>Terms</button></div></footer>
 <dialog id="modal" aria-labelledby="modal-title"><button aria-label="Close" class="close">×</button><img src="/ghost.svg" alt="" width="52" height="52"><h2 id="modal-title"></h2><div id="copy"></div><button class="btn dark" id="confirm">Got it</button></dialog>
-<noscript>Enable JavaScript to connect your X account or view the demo.</noscript>
+<noscript>Enable JavaScript to look up public replies or view the demo.</noscript>
 </body></html>
