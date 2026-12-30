@@ -11,6 +11,6 @@ export default async function peek(req,res){
     send(200,report);
   }catch(e){
     const code={input:400,missing:404,limit:429}[e.message];
-    send(code||503,{error:code?e.message:'service'});
+    send(code||503,{error:code?e.message:'service',stage:(e.message.startsWith('replies-')?'replies':'timeline'),reason:e.message.match(/http[0-9]{3}/ )?.[0]||e.name});
   }
 }

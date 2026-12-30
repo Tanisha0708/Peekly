@@ -79,7 +79,7 @@ on('#find',async()=>{
  try{
    const res=await fetch('/api/peek?q='+encodeURIComponent(q),{signal:AbortSignal.any([pending.signal,AbortSignal.timeout(23000)])});
    const data=await res.json();
-   if(!res.ok)throw Error(data.error);
+   if(!res.ok){if(data.stage && data.error==='service'){feedback.textContent='FxTwitter '+data.stage+' unavailable ('+data.reason+'). Try a public post link.';return;}throw Error(data.error);}
    feedback.textContent='';show(data);
  }catch(e){
    const errors={missing:'No public posts found. Check the handle or paste an X post link.',limit:'FxTwitter is busy. Please try again later.',input:'Enter @username or https://x.com/username/status/123.'};
