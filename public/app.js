@@ -82,7 +82,7 @@ on('#find',async()=>{
    if(!res.ok){if(data.stage && data.error==='service'){feedback.textContent='FxTwitter '+data.stage+' unavailable ('+data.reason+'). Try a public post link.';return;}throw Error(data.error);}
    feedback.textContent='';show(data);
  }catch(e){
-   const errors={missing:'No public posts found. Check the handle or paste an X post link.',limit:'FxTwitter is busy. Please try again later.',input:'Enter an @username, X profile URL or public post link.'};
+   const errors={missing:'FxTwitter returned no usable posts. Paste a link to a public post with replies instead.',limit:'FxTwitter is busy. Please try again later.',input:'Enter an @username, X profile URL or public post link.'};
    feedback.textContent=pending.signal.aborted?'':errors[e.message]||'Couldn’t read these replies from FxTwitter. Try a public X post link or retry later.';
  }finally{if(feedback.textContent && !current)$('#circle').open=true;btn.disabled=false;btn.textContent='Reveal my five';pending=null;}
 });

@@ -51,3 +51,7 @@ test('X profile URLs use the same timeline as handles',async t=>{
  }
  await assert.rejects(lookup('https://x.com.other.org/owner'),/input/);
 });
+test('uses expanded timeline when first page contains no original posts',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>Response.json(url.includes('conversation/')?{status,replies:[post(2,'friend')]}:{results:url.includes('with_replies=1')?[status]:[]}));
+ assert.equal((await lookup('owner'))[30].total,1);
+});
