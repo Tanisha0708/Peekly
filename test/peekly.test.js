@@ -116,3 +116,15 @@ test('maps upstream limits or credit errors to actionable messages',async t=>{
   await callback(start(),res);
   assert.equal(res.headers.Location,'/?error=credits');
 });
+
+test('handles pasted whitespace and reports only fixed configuration messages',()=>{
+  assert.deepEqual(config({...env,SESSION_SECRET:' '+env.SESSION_SECRET+'\n'}),cfg);
+  const old=process.env.SESSION_SECRET;
+  try {
+    process.env.SESSION_SECRET='invalid-private-value';
+    const res=api('connect');
+    assert.equal(res.statusCode,503);
+    assert.match(res.body,/SESSION_SECRET/);
+    assert.doesNotMatch(res.body,/invalid-private-value/);
+  } finally {process.env.SESSION_SECRET=old;}
+});

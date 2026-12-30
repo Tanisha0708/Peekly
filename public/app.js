@@ -69,6 +69,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('header')) menu(false
 async function api(op) {
   const response = await fetch('/api/peek',{method:'POST',headers:{'X-Peekly':op},cache:'no-store',signal:AbortSignal.timeout(12000)});
   const data = await response.json();
+  if(data.error==='setup' && data.issues?.length)
+    messages.setup=['Check Vercel production settings', data.issues.join('. ')+'. Save the changes in Production and redeploy.'];
   if (!response.ok) throw new Error(data.error || 'service');
   return data;
 }

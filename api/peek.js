@@ -1,13 +1,13 @@
 import {randomBytes,createHash} from 'node:crypto';
-import {cookie,readCookie,config,noCache} from '../lib/session.js';
+import {cookie,readCookie,checkConfig,noCache} from '../lib/session.js';
 
 export default function peek(req,res) {
   noCache(res);
   res.setHeader('Content-Type','application/json; charset=utf-8');
   function send(code,obj) {res.statusCode = code; res.end(JSON.stringify(obj));}
   if (req.method !== 'POST') return send(405,{error:'method'});
-  const cfg = config();
-  if (!cfg) return send(503,{error:'setup'});
+  const {cfg,issues} = checkConfig();
+  if (!cfg) return send(503,{error:'setup',issues});
   if (req.headers.origin !== cfg.origin) return send(403,{error:'domain'});
   const op = req.headers['x-peekly'];
   if (op === 'report') {
