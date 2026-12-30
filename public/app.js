@@ -84,7 +84,21 @@ on('#find',async()=>{
  }catch(e){
    const errors={missing:'No public posts found. Check the handle or paste an X post link.',limit:'FxTwitter is busy. Please try again later.',input:'Enter @username or https://x.com/username/status/123.'};
    feedback.textContent=pending.signal.aborted?'':errors[e.message]||'Couldn’t read these replies from FxTwitter. Try a public X post link or retry later.';
- }finally{btn.disabled=false;btn.textContent='Reveal my five';pending=null;}
+ }finally{if(feedback.textContent && !current)$('#circle').open=true;btn.disabled=false;btn.textContent='Reveal my five';pending=null;}
+});
+on('#import',async()=>{
+ const handles=[...new Set(($('#list').value.match(/@[a-z0-9_]{1,15}\b/gi)||[]).map(h=>h.slice(1).toLowerCase()))].slice(0,20);
+ if(!handles.length){$('#list-error').textContent='Paste the names with an @ before each one.';return;}
+ pending?.abort();
+ const date=Math.floor(Date.now()/86400000);
+ const rows=await Promise.all(handles.map(async(handle,i)=>{
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(date+'/'+handle));
+   const u=(new DataView(bytes).getUint32(0)+1)/4294967297;
+   return {handle,position:i+1,key:-Math.log(u)/(handles.length-i)};
+ }));
+ const top=rows.sort((a,b)=>a.key-b.key).slice(0,5).sort((a,b)=>a.position-b.position);
+ $('#list').value='';$('#list-error').textContent='';
+ show({imported:true,30:{top,total:rows.length}});
 });
 on('[data-period]',e=>{days=Number(e.currentTarget.dataset.period);render();});
 function show(report) {
@@ -94,7 +108,10 @@ function show(report) {
   $('#landing').hidden=true;
   $('#report').hidden=false;
   $('#source').textContent=current.demo?'Demo · Sample data':'Daily draw';
-  $('#handle').textContent='@'+current.handle;
+  $('#handle').textContent=current.imported?'Your ranked list':'@'+current.handle;
+  if(current.imported)$('#source').textContent='List draw';
+  $('.switch').hidden=!!current.imported;
+  $('[data-scoring]').hidden=!!current.imported;
   $('#back').textContent=current.demo?'Exit demo':'Clear results';
   $('#header-action').textContent='New search';
   document.title=(current.demo?'Demo':'Your results')+' — Peekly';
@@ -105,7 +122,7 @@ function show(report) {
 function render() {
   const {top,total}=current[days];
   $$('[data-period]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.period===days)));
-  $('#summary').textContent=plural(total,'sampled reply','sampled replies');
+  $('#summary').textContent=current.imported?plural(total,'account')+' in your list':plural(total,'sampled reply','sampled replies');
   $('#report-title').textContent=top.length?'Today’s '+plural(top.length,'pick'):'No picks yet';
   $('#empty').hidden=top.length>0;
   $('#report .actions').hidden=$('#names').hidden=!top.length;
@@ -120,17 +137,17 @@ function render() {
       name.rel='noreferrer';
       name.replaceChildren(node('strong','@'+row.handle));
     }
-    person.append(name,node('small',plural(row.replies,'reply','replies')));
+    person.append(name,node('small',current.imported?'List rank #'+row.position:plural(row.replies,'reply','replies')));
     const avatar=node('span',row.handle[0].toUpperCase(),'avatar');
     if(row.avatar){
       const img=node('img');img.alt='';img.referrerPolicy='no-referrer';
       img.onerror=()=>img.remove();img.src=row.avatar;avatar.append(img);
     }
     avatar.setAttribute('aria-hidden','true');
-    li.append(node('span',i+1,'rank'),avatar,person,node('b',row.replies,'count'));
+    li.append(node('span',i+1,'rank'),avatar,person,node('b',row.replies??'','count'));
     return li;
   }));
-  $('#coverage').textContent=(current.demo?'Sample data. ':plural(current.scanned,'conversation')+' checked. ')+(current.incomplete?'Partial results. ':'')+'Weighted daily draw based on replies. Profile visits aren’t measured.';
+  $('#coverage').textContent=current.imported?'Weighted by the order you pasted. No reply counts or profile visits measured.':(current.demo?'Sample data. ':plural(current.scanned,'conversation')+' checked. ')+(current.incomplete?'Partial results. ':'')+'Weighted daily draw based on replies. Profile visits aren’t measured.';
 }
 function labelFor(row,i) {
   if(!$('#reveal').checked) return 'Account '+(i+1);
@@ -138,12 +155,12 @@ function labelFor(row,i) {
 }
 on('#share',()=>{
   const {top}=current[days];
-  const title=(current.demo?'Peekly demo · Sample picks · ':'Daily picks · ')+top.length+' on X · '+days+' days';
+  const title=current.imported?'My daily circle picks':(current.demo?'Peekly demo · Sample picks · ':'Daily picks · ')+top.length+' on X · '+days+' days';
   const lines=top.map((row,i)=> {
     const label=labelFor(row,i);
-    return (i+1)+'. '+(current.demo ? label.replace('@','') : label)+' · '+(row.replies);
+    return (i+1)+'. '+(current.demo ? label.replace('@','') : label)+(current.imported?'':' · '+row.replies);
   });
-  const params=new URLSearchParams({text:[title,...lines,'Daily draw by reply count via Peekly'].join('\n')});
+  const params=new URLSearchParams({text:[title,...lines,current.imported?'Drawn from my own list via Peekly':'Daily draw by reply count via Peekly'].join('\n')});
   if(!offline && !['127.0.0.1','localhost'].includes(location.hostname)) params.set('url', location.origin);
   window.open('https://x.com/intent/tweet?'+params,'_blank','noopener,noreferrer');
 });
@@ -166,17 +183,17 @@ on('#download',async()=>{
     }
     ctx.fillStyle='#fcfaff';ctx.fillRect(0,0,1080,canvas.height);
     ctx.drawImage(logo,63,57,79,79);type('Peekly',154,116,54);
-    type(current.demo?'DEMO · SAMPLE DATA':'LAST '+days+' DAYS',670,110,30,'#7743d9');
+    type(current.imported?'LIST DRAW':current.demo?'DEMO · SAMPLE DATA':'LAST '+days+' DAYS',670,110,30,'#7743d9');
     type((current.demo?'Sample picks · ':'Daily picks · ')+top.length+' on X',66,240,86);
-    type('Weighted by replies  /  '+days+' days',71,300,38,'#514b61',false);
+    type(current.imported?'Selected from my ranked list':'Weighted by replies  /  '+days+' days',71,300,38,'#514b61',false);
     top.forEach((r,i)=>{
       const y=345+i*142;
       ctx.fillStyle=['#e6d9ff','#fff0bc','#ffdee6','#d4f6e9','#dcf0ff'][i];
       ctx.beginPath();ctx.roundRect(66,y,948,122,31);ctx.fill();
       type('#'+(i+1),103,y+77,44);type(labelFor(r,i),210,y+77,46);
-      ctx.textAlign='right';type(String(r.replies),965,y+77,48);ctx.textAlign='left';
+      ctx.textAlign='right';type(current.imported?'#'+r.position:String(r.replies),965,y+77,48);ctx.textAlign='left';
     });
-    type('Based on interactions only. Profile visits aren’t measured.',71,canvas.height-63,31,'#514b61',false);
+    type(current.imported?'Drawn from a pasted list. Numbers show original list rank.':'Based on interactions only. Profile visits aren’t measured.',71,canvas.height-63,31,'#514b61',false);
     const preview=node('img',undefined,'card-preview');
     preview.src=canvas.toDataURL('image/png');
     preview.alt='Ranking card for the last '+days+' days';

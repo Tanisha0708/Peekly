@@ -32,7 +32,11 @@
 <div class="lookup"><label for="query">X username or public post link</label>
 <div class="searchbox"><input id="query" placeholder="@username" maxlength="250" autocomplete="off" spellcheck="false" autocapitalize="none"><button id="find" class="btn dark">Reveal my five</button></div>
 <div id="feedback" role="status"></div>
-<div class="note"><svg><use href="#shield"/></svg>No login needed. Public replies only. <button class="link" data-demo>Try demo</button></div></div>
+<div class="note"><svg><use href="#shield"/></svg>No login needed. Public replies only. <button class="link" data-demo>Try demo</button></div>
+<details id="circle"><summary>Already have an X circle?</summary>
+<p>Paste the @handles from your circle, most engaged first. Leave out your own. The first 20 unique names enter the draw, with higher ranks getting better odds. This stays in your browser.</p>
+<textarea id="list" maxlength="5000" aria-label="Ranked handles" placeholder="@first @second @third …"></textarea>
+<button class="btn dark compact" id="import">Draw from my list</button><p id="list-error" role="status"></p></details></div>
 </div>
 <div class="art"><img alt="A lavender ghost peeking through a magnifying glass surrounded by stars and chat bubbles" src="/detective.svg" width="600" height="510"></div>
 </div></section>

@@ -33,3 +33,10 @@ test('provider failure never returns made-up data',async t=>{
  t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:429}));
  await assert.rejects(lookup('owner'),/limit/);
 });
+test('retries temporary upstream errors using the alternate timeline',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{
+ if(url.includes('conversation/'))return Response.json({status,replies:[post(2,'friend')]});
+ return url.includes('with_replies=1')?Response.json({results:[status]}):new Response(null,{status:500});
+ });
+ assert.equal((await lookup('owner'))[30].total,1);
+});
